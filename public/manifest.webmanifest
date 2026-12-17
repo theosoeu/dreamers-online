@@ -1,0 +1,30 @@
+{
+ "name": "Dreamers",
+ "short_name": "Dreamers",
+ "description": "RPG de cartas Dreamers: campanha, lutas e avisos.",
+ "start_url": "/",
+ "scope": "/",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#1D2147",
+ "theme_color": "#1D2147",
+ "lang": "pt-BR",
+ "icons": [
+  {
+   "src": "/icone-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/icone-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/icone-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

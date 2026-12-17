@@ -1,0 +1,35 @@
+import {createRequire} from 'node:module';const {chromium}=createRequire(import.meta.url)('/opt/npm-tools/node_modules/playwright');
+const f='/mnt/user-data/outputs/Dreamers_prototipo_de_combate_1_2_111_exp_campanha_textual.html';
+const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:844}});const pg=await ctx.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('dialog',d=>d.accept());
+let ok=0,bad=0;const T=(n,c,x)=>{c?ok++:bad++;console.log((c?'OK   ':'FALHA ')+n+(c?'':' '+JSON.stringify(x).slice(0,300)))};
+await pg.goto('file://'+f);await pg.waitForTimeout(800);
+await pg.evaluate(()=>{ROLE='m';homeM()});await pg.click('#hct');await pg.waitForTimeout(300);
+const sec=()=>pg.evaluate(()=>{const s=[...document.querySelectorAll('#ctroot section')].find(s=>!s.hidden);return{id:s.id,txt:s.innerText.replace(/\s+/g,' ')}});
+await pg.evaluate(()=>document.querySelector('#ctBar [data-ctg=mestre]').click());await pg.waitForTimeout(300);
+let s=await sec();T('grupo Mestre abre na Mesa',s.id==='ctMesa'&&/Dyuran/.test(s.txt),s.txt.slice(0,200));
+const card='[data-mw=dyuran]';
+await pg.evaluate(c=>document.querySelector(c+' details').open=true,card);
+await pg.selectOption(card+' [data-mf=loc]','carcosa');await pg.click(card+' [data-ms=loc]');await pg.waitForTimeout(200);
+T('Mesa move o personagem',await pg.evaluate(()=>T105.LOC().dyuran==='carcosa'));
+await pg.evaluate(c=>document.querySelector(c+' details').open=true,card);
+await pg.selectOption(card+' [data-mf=cod]','SLT');await pg.fill(card+' [data-mf=val]','120');await pg.click(card+' [data-ms=din]');await pg.waitForTimeout(200);
+T('Mesa dá dinheiro',await pg.evaluate(()=>T105B.bal('dyuran','SLT'))===120);
+await pg.evaluate(c=>document.querySelector(c+' details').open=true,card);
+await pg.selectOption(card+' [data-mf=lug]','lyko');await pg.click(card+' [data-ms=lug]');await pg.waitForTimeout(200);
+T('Mesa revela lugar',await pg.evaluate(()=>T105.MAPC().dyuran.includes('lyko')));
+s=await sec();T('mensagem e cartão atualizados',/Lyko revelado/.test(s.txt)&&/Carcosa/.test(s.txt),s.txt.slice(0,300));
+// jogador: atalhos na cidade
+await pg.evaluate(()=>{ROLE='j';SV.me='dyuran'});
+await pg.evaluate(()=>{document.querySelector('#ctBar [data-ctg=mundo]').click();document.querySelector('#ctSub [data-ctv=map]').click()});await pg.waitForTimeout(400);
+await pg.evaluate(()=>document.querySelector('#ctSt .m[data-ctid=carcosa]').click());await pg.waitForTimeout(300);
+s=await sec();T('cidade atual mostra atalhos',s.id==='ctCity'&&/Você está aqui/.test(s.txt)&&/Lojas/.test(s.txt)&&/Bolsa/.test(s.txt),s.txt.slice(0,300));
+await pg.click('[data-cq=loja]');await pg.waitForTimeout(300);s=await sec();T('atalho abre Lojas',s.id==='ctLoja');
+await pg.evaluate(()=>{document.querySelector('#ctBar [data-ctg=mundo]').click();document.querySelector('#ctSub [data-ctv=map]').click()});await pg.waitForTimeout(300);
+await pg.evaluate(()=>document.querySelector('#ctSt .m[data-ctid=lyko]').click());await pg.waitForTimeout(300);
+s=await sec();T('lugar conhecido mostra Viajar para cá',/Viajar para cá/.test(s.txt)&&!/Você está aqui/.test(s.txt),s.txt.slice(0,300));
+await pg.click('[data-cq=trip]');await pg.waitForTimeout(500);
+T('Viajar para cá preenche a rota',await pg.evaluate(()=>{const t=document.querySelector('#ctTo'),f=document.querySelector('#ctFrom');return document.querySelector('#ctTrip').hidden===false&&t.options[t.selectedIndex].text==='Lyko'&&f.options[f.selectedIndex].text==='Carcosa'&&!/Escolha origem/.test(document.querySelector('#ctRes').innerText)}));
+// última aba
+await pg.evaluate(()=>{document.querySelector('#ctBar [data-ctg=eu]').click();document.querySelector('#ctSub [data-ctv=inv]').click()});await pg.waitForTimeout(200);
+T('guarda a última aba',await pg.evaluate(()=>T107.lastV())==='inv');
+console.log('ERROS',errs);console.log(ok+' OK, '+bad+' falha(s)');await b.close();

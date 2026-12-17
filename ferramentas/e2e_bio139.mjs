@@ -1,0 +1,20 @@
+// 1.2.139 · camada de biomas e legenda acompanham o estilo do mapa (Sonhador, Intenso, Preto e branco)
+import {createRequire} from 'node:module';const {chromium}=createRequire(import.meta.url)('/opt/npm-tools/node_modules/playwright');
+const F=process.argv[2]||'/mnt/user-data/outputs/Dreamers_prototipo_de_combate_1_2_139_exp_campanha_textual.html';
+const b=await chromium.launch();let ok=0,bad=0;const T=(n,c,x)=>{c?ok++:bad++;console.log((c?'OK   ':'FALHA ')+n+(c?'':' '+JSON.stringify(x).slice(0,300)))};
+const pg=await (await b.newContext({viewport:{width:900,height:1000}})).newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));
+await pg.goto('file://'+F);await pg.waitForTimeout(600);await pg.evaluate(()=>{ROLE='m';homeM()});await pg.click('#hct');await pg.waitForTimeout(400);
+await pg.evaluate(()=>{document.querySelector('#ctBar [data-ctg=mundo]').click();document.querySelector('#ctSub [data-ctv=map]').click()});await pg.waitForTimeout(500);
+await pg.evaluate(()=>{const c=document.querySelector('#ctBio');c.checked=true;c.dispatchEvent(new Event('change',{bubbles:true}))});
+const st=()=>pg.evaluate(()=>{const i=document.querySelector('#ctVp img.bio:not(.brd)'),l=document.querySelector('#ctBleg i');return {src:i.getAttribute('src'),vis:getComputedStyle(i).display!=='none',bg:getComputedStyle(l).backgroundColor,img:getComputedStyle(l).backgroundImage,brd:document.querySelector('#ctVp img.bio.brd').getAttribute('src').length}});
+const set=v=>pg.evaluate(v=>{const s=document.querySelector('#ctMst');s.value=v;s.dispatchEvent(new Event('change',{bubbles:true}))},v).then(()=>pg.waitForTimeout(250));
+const a=await st();T('padrão Sonhador: biomas em pastel',a.vis&&a.bg==='rgb(246, 230, 180)',a);
+await set('cor');const c=await st();T('Intenso: a imagem de sempre e as cores de sempre',c.src!==a.src&&c.bg==='rgb(236, 214, 140)',c);
+await set('pb');const p=await st();T('Preto e branco: imagem própria e legenda com textura',p.src!==a.src&&p.src!==c.src&&/url\(/.test(p.img),p);
+T('a imagem das fronteiras não muda',a.brd===c.brd&&c.brd===p.brd);
+await pg.reload();await pg.waitForTimeout(600);await pg.evaluate(()=>{ROLE='m';homeM()});await pg.click('#hct');await pg.waitForTimeout(400);
+await pg.evaluate(()=>{document.querySelector('#ctBar [data-ctg=mundo]').click();document.querySelector('#ctSub [data-ctv=map]').click()});await pg.waitForTimeout(500);
+T('depois de recarregar, continua no Preto e branco',(await st()).src===p.src);
+await set('so');T('volta ao Sonhador',(await st()).src===a.src);
+T('sem erros',errs.length===0,errs);
+await b.close();console.log(`bio139: ${ok} ok, ${bad} falhas`);process.exit(bad?1:0);

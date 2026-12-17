@@ -1,0 +1,85 @@
+// 1.2.124 · Caixa de entrada do Mestre (aprovação em lote), Resumo do dia (WhatsApp, editável) e mural no Hoje dos jogadores
+import {createRequire} from 'node:module';const {chromium}=createRequire(import.meta.url)('/opt/npm-tools/node_modules/playwright');
+import fs from 'node:fs';import {atender} from '../src/banco.mjs';
+const F=process.argv[2]||'/mnt/user-data/outputs/Dreamers_prototipo_de_combate_1_2_124_exp_campanha_textual.html';const HTML=fs.readFileSync(F,'utf8');
+const M=new Map();const store={get:async k=>M.get(k),put:async(k,v)=>{M.set(k,v)},del:async k=>{M.delete(k)},list:async p=>[...M.entries()].filter(([k])=>k.startsWith(p)).sort(),fila:{}};
+const S='senha-forte-do-servidor';
+let ok=0,bad=0;const T=(n,c,x)=>{c?ok++:bad++;console.log((c?'OK    ':'FALHA ')+n+(c?'':' '+JSON.stringify(x===undefined?'':x).slice(0,400)))};
+const api=(met,path,b,h={})=>atender(store,S,met,new URL('https://dreamers.test'+path),n=>h[n]||'',b===undefined?'':JSON.stringify(b));
+const HM={'X-Mestre':S},D=24*3600e3,w0=900*D+9*3600e3;
+const cod=async id=>(await api('POST','/api/acessos/'+id+'/gerar',undefined,HM)).corpo.codigo;
+const CD=await cod('dyuran'),CM=await cod('mestre');
+const fi={co:3,ag:3,fo:5,st:3,in:4,sa:4},deck={golpear:10,esquivar:5,bloquear:5,mover:5,analisar:5};
+for(const id of ['dyuran','kaz','giroud'])await api('PUT','/api/campanha/'+id,{dados:{fi,deck,pts:3}},HM);
+const des={npcs:{giroud:{cid:'carcosa'}},pes:[]};
+const eco={moedas:{Salus:{cod:'SLT',ref:.8,taxa:2}},custo:{Salus:{alu:600,ali:300,tra:300}},funcoes:[],rcfg:{ini:50,ganho:2,perda:5,faixas:[{min:0,nome:'x'}],mult:[1]}};
+const miss=[{id:'m1',tit:'Levar cartas ao correio',desc:'Entregar pacotes.',cat:'comuns',pais:'Salus',cod:'SLT',val:50,vis:'todos',origem:'carcosa',dias:3,prazo:null,repMin:0,estado:'sugestao',por:null,w:w0-3600e3},
+            {id:'m2',tit:'Caçar ratos do porão',desc:'',cat:'comuns',pais:'Salus',cod:'SLT',val:30,vis:'todos',origem:'carcosa',dias:3,prazo:null,repMin:0,estado:'entregue',por:'dyuran',w:w0-7200e3}];
+let r=await api('PUT','/api/ct/c0',{itens:{time:{base:w0,lastSync:Date.now(),rate:1,log:[]},eco,des,miss}},HM);T('servidor: mundo com 2 missões esperando',r.status===200,r);
+const fat=(loc,id)=>({v:{car:{c:{SLT:500},ext:[{w:w0+1000,id,cod:'SLT',v:12,t:'Venda de peixe'}]},loc,rep:50,viag:[],inv:{bag:true,items:[],next:1}}});
+r=await api('PUT','/api/ct/c0/p',{forcar:true,fatias:{dyuran:fat('carcosa','dyuran'),kaz:fat('carcosa','kaz')}},HM);T('servidor: Dyuran e Kaz em Carcosa',r.status===200,r);
+const ch=(await api('POST','/api/login',{codigo:CD},{'CF-Connecting-IP':'5.5.5.5'})).corpo.chave;
+const HJ={'X-Chave':ch};
+for(const ref of ['Gosta de música','Proteger a irmã'])T('jogador pede Estabilidade: '+ref,(await api('POST','/api/ct/c0/acao',{tipo:'est_pedir',kind:'gosto',ref,txt:'Fez algo bonito.'},HJ)).status===200);
+r=await api('POST','/api/ct/c0/acao',{tipo:'duelo_desafiar',alvo:'giroud'},HJ);T('jogador desafia o NPC Giroud',r.status===200,r);
+{const st=M.get('ct:c0:d');st.seq++;st.duelos.unshift({id:'d'+st.seq,de:'dyuran',a:'kaz',cid:'carcosa',pais:'Salus',aposta:{din:{},rep:0},itens:{dyuran:[],kaz:[]},estado:'contestado',t:w0,exp:w0+5*D,log:[{w:w0+60e3,t:'kaz não confirmou o resultado: o Mestre decide.'},{w:w0,t:'dyuran mandou o resultado: dyuran venceu. Falta kaz confirmar.'}]});M.set('ct:c0:d',st)}
+await api('POST','/api/sis/erro',{tipo:'relato',txt:'Botão sumiu',tela:'x',v:'1'},HJ);
+const b=await chromium.launch();const errs=[];
+async function novo(){const c=await b.newContext({viewport:{width:430,height:900}});const pg=await c.newPage();
+ pg.on('pageerror',e=>errs.push((e.stack||e.message).split('\n').slice(0,3).join(' | ')));
+ await pg.addInitScript(()=>{window.__syPoll=2000;window.open=(u)=>{window.__aberto=u;return null};Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>{window.__copiado=t}},configurable:true})});
+ await pg.route('https://dreamers.test/**',async q0=>{const q=q0.request(),u=new URL(q.url());if(u.pathname.startsWith('/api/')){const h=q.headers();const rc=await atender(store,S,q.method(),u,n=>n==='CF-Connecting-IP'?'1.1.1.1':(h[n.toLowerCase()]||''),q.postData()||'');return q0.fulfill({status:rc.status,contentType:'application/json',body:JSON.stringify(rc.corpo)})}
+  return q0.fulfill({status:200,contentType:'text/html',body:HTML})});
+ await pg.routeWebSocket(/\/ws\//,ws=>{ws.onMessage(m=>{let o;try{o=JSON.parse(m)}catch(e){return}if(o.t==='hello')ws.send(JSON.stringify({t:'welcome',id:1,role:o.role,ips:[]}))})});
+ await pg.goto('https://dreamers.test/');await pg.waitForTimeout(600);return pg}
+const entrar=async(pg,c)=>{await pg.click('#lgE');await pg.waitForSelector('#lgc');await pg.fill('#lgc',c);await pg.click('#ov [data-lg=ok]');await pg.waitForSelector('#ov:not([hidden]) button[data-v="0"]');await pg.click('#ov button[data-v="0"]');await pg.waitForTimeout(600)};
+const espera=async(pg,fn,arg,ms=15000)=>{const t0=Date.now();while(Date.now()-t0<ms){const v=await pg.evaluate(fn,arg).catch(()=>null);if(v)return v;await pg.waitForTimeout(300)}return null};
+const A=await novo();await entrar(A,CM);
+await A.click('#hct');await A.waitForSelector('#ctroot');await A.evaluate(()=>document.querySelector('[data-ctv="mesa"]').click());
+T('Mestre recebe do servidor as missões e os desafios',!!await espera(A,()=>window.T124&&T124.inbItens().length>=7),await A.evaluate(()=>window.T124&&T124.inbItens().map(x=>x.k)));
+await A.evaluate(()=>document.querySelector('[data-ctv="mesa"]').click());await A.waitForTimeout(500);
+const ks=await A.evaluate(()=>T124.inbItens().map(x=>x.k).sort().join(','));
+T('Caixa de entrada junta tudo: 2 Estabilidade, missão sugerida, missão entregue, NPC desafiado, resultado contestado, relato',ks==='contest,est,est,misent,missug,npcd,rel',ks);
+T('Caixa de entrada fica no topo da Mesa',await A.evaluate(()=>document.querySelector('#ctMesaB').firstElementChild.id==='ctInb'));
+T('o botão Mestre mostra o número de pendências',!!await espera(A,()=>{const s=document.querySelector('#ctBar [data-ctg="mestre"] .inbN');return s&&+s.textContent===7}),await A.evaluate(()=>{const s=document.querySelector('#ctBar .inbN');return s&&s.outerHTML}));
+await A.screenshot({path:'/tmp/in124_caixa.png',fullPage:false});
+await A.check('#ctInb input[data-inb="todos"]');await A.waitForTimeout(200);
+T('Selecionar tudo marca os 5 que dá para resolver em lote',(await A.$$eval('#ctInb input[data-inb="sel"]:checked',x=>x.length))===5);
+await A.click('#ctInb button[data-inb="sim"]');
+T('Aprovar selecionados termina',!!await espera(A,()=>/Aprovados: 5/.test((document.querySelector('#ctInbM')||{}).textContent||'')),await A.evaluate(()=>(document.querySelector('#ctInbM')||{}).textContent));
+const st=M.get('ct:c0:d');
+T('servidor: os dois pedidos de Estabilidade aprovados',st.est.filter(x=>x.estado==='aprovado').length===2,st.est);
+T('servidor: o NPC aceitou o desafio',st.duelos.find(d=>d.a==='giroud').estado==='aceito',st.duelos.map(d=>[d.a,d.estado]));
+T('missão sugerida virou aberta e a entregue foi concluída',!!await espera(A,()=>{const m=JSON.parse(localStorage.getItem('dreamers_ct_miss'));return m.find(x=>x.id==='m1').estado==='aberta'&&m.find(x=>x.id==='m2').estado==='concluida'}));
+T('Estabilidade do jogador subiu na ficha',(await api('GET','/api/campanha/dyuran',undefined,HM)).corpo.fatia.dados.pts>3);
+T('sobram o contestado e o relato',!!await espera(A,()=>T124.inbItens().map(x=>x.k).sort().join(',')==='contest,rel'),await A.evaluate(()=>T124.inbItens().map(x=>x.k)));
+await A.click('#ctInb button[data-k="contest"][data-v="de"]');
+T('resultado contestado decidido pela caixa',!!await (async()=>{for(let i=0;i<40;i++){const d=M.get('ct:c0:d').duelos.find(x=>x.a==='kaz');if(d.estado==='fim'&&d.venc==='dyuran')return true;await A.waitForTimeout(300)}})(),M.get('ct:c0:d').duelos.find(x=>x.a==='kaz'));
+await A.click('#ctInb button[data-k="rel"]');await A.waitForTimeout(300);
+T('"Ver os relatos" abre a seção Sistema',await A.evaluate(()=>document.querySelector('#ctSis').open));
+// Resumo do dia
+await A.evaluate(()=>{const d=document.querySelector('#ctResd');d.open=true});await A.waitForTimeout(400);
+const t1=await A.inputValue('#ctResdT');
+T('resumo tem título com o dia e a data do mundo',/^\*Resumo do dia 901\* · /.test(t1),t1.slice(0,80));
+T('resumo traz Estabilidade, missões e o duelo, com nomes',/\*Estabilidade\*/.test(t1)&&/concluiu “Caçar ratos do porão”/.test(t1)&&/Dyuran[^\n]* venceu Kaz/.test(t1),t1);
+T('dinheiro fica de fora por padrão (é privado)',!/💰/.test(t1));
+await A.check('#ctResd input[data-k="din"]');await A.waitForTimeout(300);
+T('marcar Dinheiro inclui a seção',/\*Dinheiro\*\n• Dyuran Tan: \+12 SLT · Venda de peixe/.test(await A.inputValue('#ctResdT')),await A.inputValue('#ctResdT'));
+await A.fill('#ctResdT','*Resumo do dia 901*\nTexto do Mestre, editado à mão.');await A.waitForTimeout(200);
+await A.evaluate(()=>document.querySelector('[data-ctv="map"]').click());await A.waitForTimeout(300);await A.evaluate(()=>document.querySelector('[data-ctv="mesa"]').click());await A.waitForTimeout(300);
+await A.evaluate(()=>{document.querySelector('#ctResd').open=true});
+T('a edição fica guardada ao trocar de tela',(await A.inputValue('#ctResdT')).includes('editado à mão'));
+await A.click('#ctResd button[data-res="copiar"]');await A.waitForTimeout(200);
+T('Copiar para o WhatsApp copia o texto editado',(await A.evaluate(()=>window.__copiado||'')).includes('editado à mão'));
+await A.click('#ctResd button[data-res="wa"]');await A.waitForTimeout(200);
+T('Abrir no WhatsApp usa wa.me com o texto',/^https:\/\/wa\.me\/\?text=[\s\S]*editado/.test(decodeURIComponent(await A.evaluate(()=>window.__aberto||''))));
+A.once('dialog',d=>d.accept());await A.click('#ctResd button[data-res="mural"]');
+const mur=await (async()=>{for(let i=0;i<40;i++){const x=M.get('ct:c0:i:mur');if(x&&x.v&&x.v.itens&&x.v.itens.length)return x.v;await A.waitForTimeout(300)}})();
+T('Enviar a todos grava o mural no servidor',mur&&mur.itens[0].txt.includes('editado à mão')&&mur.itens[0].dia===901,mur);
+// jogador
+const P=await novo();await entrar(P,CD);await P.click('#hct');await P.waitForSelector('#ctroot');
+T('jogador vê o resumo do Mestre no Hoje',!!await espera(P,()=>{const m=document.querySelector('#ctMur');return m&&m.textContent.includes('Texto do Mestre, editado à mão')&&!!m.querySelector('b')}),await P.evaluate(()=>(document.querySelector('#ctHojeB')||{}).innerText));
+T('jogador não tem Caixa de entrada nem Resumo',await P.evaluate(()=>!document.querySelector('#ctInb')&&!document.querySelector('#ctResd')&&T124.inbItens().length===0),await P.evaluate(()=>[!!document.querySelector('#ctInb'),!!document.querySelector('#ctResd'),window.T124&&T124.inbItens().length]));
+await P.screenshot({path:'/tmp/in124_mural.png'});
+T('sem erros de página',errs.length===0,errs);
+await b.close();console.log(`in 1.2.124: ${ok} OK, ${bad} falha(s)`);process.exit(bad?1:0);

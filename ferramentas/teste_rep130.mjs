@@ -1,0 +1,21 @@
+// 1.2.130 · servidor guarda e devolve o registro reproduzível da luta
+import { atender } from '../src/banco.mjs';
+const M = new Map(); const store = { get: async k => M.get(k), put: async (k, v) => { M.set(k, v); }, del: async k => { M.delete(k); }, list: async p => [...M.entries()].filter(([k]) => k.startsWith(p)).sort(), fila: {} };
+const S = 'senha-forte-do-servidor'; let ok = 0, falha = 0; const T = (n, c, x) => { c ? ok++ : falha++; console.log((c ? 'OK    ' : 'FALHA ') + n + (c ? '' : ' ' + JSON.stringify(x).slice(0, 300))); };
+const api = (met, path, b, h = {}) => atender(store, S, met, new URL('https://x.test' + path), n => h[n] || '', b === undefined ? '' : JSON.stringify(b));
+const HM = { 'X-Mestre': S }, D = 24 * 3600e3, w0 = 900 * D;
+await api('PUT', '/api/ct/c0', { itens: { time: { base: w0, lastSync: Date.now(), rate: 0 }, eco: { moedas: { Salus: { cod: 'SLT', ref: 1, taxa: 1 } }, custo: {}, funcoes: [] } } }, HM);
+const fat = { car: { c: {}, ext: [] }, loc: 'carcosa', rep: {}, viag: [], inv: null };
+await api('PUT', '/api/ct/c0/p', { forcar: true, fatias: { dyuran: { v: fat }, kaz: { v: fat }, nox: { v: fat } } }, HM);
+const chave = async (id, ip) => { const c = (await api('POST', '/api/acessos/' + id + '/gerar', undefined, HM)).corpo.codigo; return { 'X-Chave': (await api('POST', '/api/login', { codigo: c }, { 'CF-Connecting-IP': ip })).corpo.chave }; };
+const HD = await chave('dyuran', '5.1.1.1'), HK = await chave('kaz', '5.1.1.2'), HN = await chave('nox', '5.1.1.3');
+M.set('ct:c0:d', { seq: 1, duelos: [{ id: 'd1', de: 'dyuran', a: 'kaz', host: 'dyuran', estado: 'contestado', cid: 'carcosa', aposta: { din: {}, rep: 0 }, itens: {}, t: w0, exp: w0 + 9 * D, log: [] }], pes: [], ativos: [] });
+const rep = JSON.stringify({ v: 1, ini: '{}', e: [{ k: 't' }], st0: 1 });
+let r = await api('POST', '/api/ct/c0/acao', { tipo: 'luta_rep_salvar', id: 'd1', rep }, HK); T('só quem conduziu manda o registro', !r.corpo.ok, r.corpo);
+r = await api('POST', '/api/ct/c0/acao', { tipo: 'luta_rep_salvar', id: 'd1', rep: '{"x":1}' }, HD); T('registro inválido é recusado', !r.corpo.ok);
+r = await api('POST', '/api/ct/c0/acao', { tipo: 'luta_rep_salvar', id: 'd1', rep }, HD); T('quem conduziu guarda o registro', r.corpo.ok && M.get('ct:c0:d').duelos[0].temRep === 1, r.corpo);
+r = await api('POST', '/api/ct/c0/acao', { tipo: 'luta_rep_ler', id: 'd1' }, HM); T('o Mestre lê o registro', r.corpo.ok && r.corpo.rep === rep);
+r = await api('POST', '/api/ct/c0/acao', { tipo: 'luta_rep_ler', id: 'd1' }, HK); T('o adversário também lê', r.corpo.ok);
+r = await api('POST', '/api/ct/c0/acao', { tipo: 'luta_rep_ler', id: 'd1' }, HN); T('quem não lutou não lê', !r.corpo.ok);
+r = await api('POST', '/api/ct/c0/acao', { tipo: 'luta_rep_salvar', id: 'd1', rep: 'x'.repeat(400001) }, HD); T('registro grande demais é recusado', !r.corpo.ok);
+console.log(`registro 1.2.130: ${ok} OK, ${falha} falha(s)`); process.exit(falha ? 1 : 0);

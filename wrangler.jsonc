@@ -1,0 +1,9 @@
+{
+  // Dreamers online: o mesmo Worker serve o jogo (public/) e as salas em tempo real (/ws/CODIGO).
+  "name": "dreamers",
+  "main": "src/index.mjs",
+  "compatibility_date": "2025-09-01",
+  "assets": { "directory": "./public" },
+  "durable_objects": { "bindings": [{ "name": "SALA", "class_name": "Sala" }, { "name": "BANCO", "class_name": "Banco" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Sala"] }, { "tag": "v2", "new_sqlite_classes": ["Banco"] }]
+}
