@@ -1,3 +1,8 @@
+## TELAS DO MESTRE E BARALHO NOVOS (1.2.149)
+
+Só a página mudou; o servidor é o mesmo desde a 1.2.141. As fichas e os baralhos salvos continuam como estão: as telas novas leem os mesmos dados.
+Baralho da campanha com contador fixo, cartão de Estabilidade e gráfico de custo; Personagens do Mestre em lista com busca e folha rápida; Tabuleiros em lista com Novo e Copiar presos embaixo; Pendentes com barras de progresso.
+
 # Dreamers online: como publicar (caminho mais simples)
 
 Este pacote sobe, de uma vez e num só endereço, o jogo e o servidor das salas online

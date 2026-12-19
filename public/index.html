@@ -1206,7 +1206,7 @@ const salvar=(usados,f)=>{if(usados.has(f.modelo))throw new Error('Modelo já us
 const apagar=(usados,f)=>usados.delete(f.modelo);
 return {ARQ,ATTR,ELEM,BASICAS,DISTINTAS,ONIRO,TAM,COPIAS,atributos,oniMax,cabe,contaBasicas,baralho,idModelo,todosModelos,livres,gerar,trocarGenero,salvar,apagar};})();
 const FIGPOOL=(()=>{const o={};DB.forEach(c=>{if(c.ty=='carta'&&FIG.ELEM.includes(c.pack))(o[c.pack]=o[c.pack]||[]).push({n:c.n,c:c.c})});return o})();
-const SAVE_SCHEMA=13,GAME_VER='1.2.148';
+const SAVE_SCHEMA=13,GAME_VER='1.2.149';
 const MIGR={12:d=>{/* 12→13 (exp notas): SV.nt = {eq,dc,ms}, cada um {rev,seq,e:[nota]} */if(!d.nt||typeof d.nt!='object'||Array.isArray(d.nt))d.nt={};return d},11:d=>{/* 11→12 (exp diário): SV.dia = {id:{r,e:[{u,t,c,m}]}} */if(!d.dia||typeof d.dia!='object'||Array.isArray(d.dia))d.dia={};return d},10:d=>{/* 10→11 (exp inventário): SV.inv = {id:{r,notas,it:[{u,n,d,q}]}} */if(!d.inv||typeof d.inv!='object'||Array.isArray(d.inv))d.inv={};return d},9:d=>{/* 9→10 (exp perícias): SV.per = {id:{c:{perícia:'t'|'f'|'x'},e:{n,d}}} */if(!d.per||typeof d.per!='object'||Array.isArray(d.per))d.per={};return d},8:d=>{/* 8→9 (1.2.26): SV.pfi = ficha simples (Vida e Oniro) dos Pesadelos */if(!d.pfi||typeof d.pfi!='object'||Array.isArray(d.pfi))d.pfi={};return d},7:d=>{/* 7→8 (1.2.24): SV.pes = Pesadelos conhecidos da Evory ({evory:['Bamba']}) e SV.pesp = passiva de Pesadelo escolhida ({evory:'Trem das Onze'}) */if(!d.pes||typeof d.pes!='object'||Array.isArray(d.pes))d.pes={};if(!d.pesp||typeof d.pesp!='object'||Array.isArray(d.pesp))d.pesp={};return d},6:d=>{/* 6→7 (1.2.11): SV.fg = Figurantes salvos (id → {modelo,nome,gen,attrs,deck,oniMax,faltaram}); o estado Usado do catálogo vem deles */if(!d.fg||typeof d.fg!='object'||Array.isArray(d.fg))d.fg={};return d},5:d=>{/* 5→6 (1.2.3): SV.dvl = devaneios que o Mestre trancou de novo, por personagem (impede o desbloqueio automático) */if(!d.dvl||typeof d.dvl!='object')d.dvl={};return d},4:d=>{/* 4→5 (1.2.1): SV.fi = ficha de parâmetros por personagem (criada na Área do Mestre) */if(!d.fi||typeof d.fi!='object')d.fi={};return d},3:d=>{/* 3→4 (v41): SV.cb = cardback escolhido por personagem; SV.cbu = cardbacks liberados além dos padrão */if(!d.cb||typeof d.cb!='object')d.cb={};if(!d.cbu||typeof d.cbu!='object')d.cbu={};return d},2:d=>{/* 2→3 (v35): SV.me guarda o personagem escolhido no modo Jogador */if(d.me===undefined)d.me=null;return d},1:d=>{/* 1→2: Fumaça do Wilde (c146) sai; a de Fogo padrão (c58) toma o lugar no baralho salvo */const mg=o=>{if(o&&o.c146){o.c58=Math.min(3,(o.c58||0)+o.c146);delete o.c146}};Object.values(d.own||{}).forEach(mg);Object.values(d.deck||{}).forEach(mg);return d}};
 const objO=o=>o&&typeof o=='object'&&!Array.isArray(o)?o:{};
 function migrate(d){d=objO(d);const v0=Math.max(1,Math.floor(+d.v)||1);let v=v0;while(v<SAVE_SCHEMA){if(MIGR[v])d=MIGR[v](d)||d;v++}d.v=Math.max(v,v0);return d}
@@ -1940,7 +1940,7 @@ async function nvPull(){if(!ONLINE||NV.busy)return 0;const ids=nvIds();if(!ids.l
   const P=r.j.pers,conf=[],ad=[];
   for(const id of ids){const rm=P[id],loc=nvSl(id),lh=nvH(nvJ(loc));
    if(!rm){if(ROLE!='a'&&!nvEmpty(loc))up.push(id);continue}
-   if(ROLE!='a'&&nvEmpty(loc)&&rm.dados&&!nvEmpty(rm.dados)){ad.push(id);continue} /* [1.2.148] aparelho sem nada: pega o do site, nunca apaga o site */
+   if(ROLE!='a'&&nvEmpty(loc)&&rm.dados&&!nvEmpty(rm.dados)){ad.push(id);continue} /* [1.2.149] aparelho sem nada: pega o do site, nunca apaga o site */
    if(NV.rev[id]===rm.rev){if(lh!=NV.h[id]){if(ROLE=='a')ad.push(id);else up.push(id)}continue}
    const mud=ROLE=='a'?false:NV.rev[id]===undefined?nvProg(loc):lh!=NV.h[id];
    if(!mud)ad.push(id);else conf.push(id)}
@@ -8294,6 +8294,119 @@ function acs147(){const el=document.querySelector('#ctAcsB');if(!el||ROLE!=='m')
 #ctroot .cp147i{width:24px;height:24px;border-radius:50%;background:#ECE7F5;color:#5B5A7E;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}#ctroot .cp147i.ok{background:#DCEBD5;color:#2E6B44}
 #ctroot .cp147r button{min-height:0;padding:4px 10px;margin:0;font-size:12.5px}#ctroot .cp147bt button{flex:1}`;const s=document.createElement('style');s.id='ct147';s.textContent=css;document.head.appendChild(s)})();
 window.CT147={st147,IT147,eco147,est147,itn147,evt147,pes147,camp147,acs147,ren:{eco:()=>renderEco(),est:()=>renderEst(),itn:()=>renderItn(),evt:()=>renderEvt(),pes:()=>renderPes(),camp:()=>renderCamp(),hoje:()=>renderHoje(),fic:()=>renderFic()},TT:()=>T};
+
+/* ===== 1.2.149 · Quadros 54–57, versão 1 de cada (escolhas do usuário, 19/12)
+   54 Eu › Baralho (campanha): igual ao Baralho do menu — contador fixo, cartão de Estabilidade, gráfico por custo, lista com − e +; coleção e pedidos em gavetas
+   55 Mestre › Personagens: busca, pílulas (Todos, Sem pacote, estações), lista com o check de pacote; tocar abre a folha (Vida, Oniro, Dano; Ficha, Baralho, Tags)
+   56 Mestre › Tabuleiros: lista com miniatura e Editar; Novo tabuleiro e Copiar pronto presos embaixo; Colar texto numa gaveta
+   57 Mestre › Pendentes: três barras de progresso e as listas em gavetas
+   Os renderizadores de sempre continuam rodando; aqui o resultado é reorganizado com os mesmos botões, seletores e formulários. ===== */
+function secoes149(el,pref,abertas){[...el.querySelectorAll(':scope > h3.ch')].forEach(h=>{const tt=h.textContent.trim(),k=pref+':'+tt.replace(/\s*\(\d+\)\s*$/,'');
+  const d=document.createElement('details');d.className='gv146';d.dataset.gv146=k;if(T146.gv[k]!==undefined?T146.gv[k]:(abertas||[]).some(r=>r.test(tt)))d.open=true;
+  d.innerHTML='<summary><b>'+esc(tt)+'</b></summary><div class="gv146b"></div>';const b=d.querySelector('.gv146b');let x=h.nextElementSibling;while(x&&!(x.tagName==='H3'&&x.classList.contains('ch'))){const n=x.nextElementSibling;b.appendChild(x);x=n}h.replaceWith(d)})}
+const barra149=(n,f,t,c)=>'<div class="pnl pd149b"><div class="pd149t"><b>'+esc(n)+'</b><small>'+f+' de '+t+'</small></div><i class="pd149i"><i style="width:'+(t?Math.round(f/t*100):0)+'%;background:'+c+'"></i></i></div>';
+/* ---------- 54 · Baralho da campanha ---------- */
+{const _d=renderDk;renderDk=function(){_d.apply(this,arguments);try{dk149()}catch(e){console.error(e)}}}
+function dk149(){const el=$c('#ctDkB');if(!el)return;const cols=el.querySelector('.dkcols');if(!cols)return;const M=isM(),id=dkId();if(!id)return;
+  const D=dk(id),O=own(id),tot=dsz(id),rows=Object.keys(D).filter(x=>D[x]>0).map(x=>({x,i:cinfo(x,id)})).sort((a,b)=>(+a.i.c-+b.i.c)||a.i.n.localeCompare(b.i.n));
+  const cc=[0,0,0,0,0,0];rows.forEach(o=>{const k=Math.min(5,Math.max(0,+o.i.c||0));cc[k]+=D[o.x]});const mx=Math.max(1,...cc),med=tot?(rows.reduce((a,o)=>a+(+o.i.c||0)*D[o.x],0)/tot):0;
+  const msg=el.querySelector('#ctDkM'),sel=el.querySelector('#dkS'),selRow=sel&&sel.closest('.row'),titulo=[...el.querySelectorAll(':scope > .row')].find(r=>/Baralho de/.test(r.textContent));
+  const gpnl=[...el.querySelectorAll(':scope > .pnl')].find(p=>p.querySelector('[data-dk="gacha"]')),dir=cols.children[1],bts=[...el.querySelectorAll(':scope > .row')].find(r=>r.querySelector('[data-dk="sync"]'));
+  const hEst=[...el.querySelectorAll(':scope > h3.ch')].find(h=>/Ganhar Estabilidade/.test(h.textContent)),pEst=hEst&&hEst.nextElementSibling;
+  const pend=(DESD.est||[]).filter(x=>x.pj===id&&x.estado==='pendente').length;
+  let h='<div class="dk149c"><b>'+tot+'/30</b><span>'+(tot===30?'pronto para jogar':tot<30?'faltam '+(30-tot)+' carta'+(30-tot>1?'s':''):'passou '+(tot-30))+'</span></div>';
+  if(!M){let pt=0;try{pt=pts(id)}catch(e){}h+='<div class="pnl dk149e"><div class="dk149et"><b>Estabilidade '+esc(ptsI(id))+'</b><button type="button" data-dk149="pedir">Pedir ao Mestre</button></div>'+estBar(pt)+'<div class="mut">'+(pend?pend+' pedido'+(pend>1?'s':'')+' esperando · ':'')+'roleta: '+pf(gachaCusto())+' de Estabilidade</div><div class="dk149g"></div></div>'}
+  h+='<div class="pnl dk149cus"><div class="dk149ct"><b>Cartas por custo</b><small>custo médio '+med.toFixed(1).replace('.',',')+'</small></div><div class="dk149bars">'+cc.map((q,i)=>'<div><small>'+q+'</small><i style="height:'+Math.round(q/mx*40)+'px"></i><span>'+(i===5?'5+':i)+'</span></div>').join('')+'</div></div>';
+  h+='<div class="pnl dk149l">'+(rows.length?rows.map(o=>{const q=D[o.x],m=O[o.x]||0;return '<div class="dk149r"><span class="dk149k">'+esc(o.i.c)+'</span><span class="dk149n">'+esc(o.i.n)+(o.i.el?' <small>'+esc(o.i.el)+'</small>':'')+'</span><button type="button" data-dk="rem" data-v="'+esc(o.x)+'" aria-label="Tirar '+esc(o.i.n)+'">−</button><b class="dk149q">'+q+'<small>/'+m+'</small></b><button type="button" data-dk="add" data-v="'+esc(o.x)+'" aria-label="Pôr '+esc(o.i.n)+'"'+(q<m&&tot<30?'':' disabled')+'>+</button></div>'}).join(''):'<span class="mut">Baralho vazio. Ponha cartas pela coleção abaixo.</span>')+'</div>';
+  const novo=document.createElement('div');novo.innerHTML=h;
+  el.innerHTML='';if(msg)el.appendChild(msg);if(selRow)el.appendChild(selRow);[...novo.childNodes].forEach(n=>el.appendChild(n));
+  if(gpnl){const g=el.querySelector('.dk149g');const bt=gpnl.querySelector('[data-dk="gacha"]');if(g&&bt){g.appendChild(bt);const of=bt.parentNode;[...gpnl.querySelectorAll(':scope > div:not(.row)')].forEach(x=>g.appendChild(x))}}
+  const gv=(k,t,sub,nodes,ab)=>{const d=document.createElement('div');d.innerHTML=gav146(k,t,sub,' ',ab);const g=d.firstChild,b=g.querySelector('.gv146b');b.innerHTML='';nodes.filter(Boolean).forEach(n=>b.appendChild(n));el.appendChild(g);return g};
+  if(dir)gv('dk:col','Pôr cartas da coleção',Object.keys(O).filter(x=>O[x]>0).length+' cartas',[dir],false);
+  if(pEst&&!M){pEst.classList.add('gv146p');gv('dk:est','Pedir Estabilidade',pend?pend+' esperando':'1 Ação do dia',[pEst],false)}
+  if(bts)el.appendChild(bts)}
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('#ctDkB [data-dk149]');if(!b)return;e.preventDefault();e.stopPropagation();const g=$c('#ctDkB details[data-gv146="dk:est"]');if(g){g.open=true;T146.gv['dk:est']=true;g.scrollIntoView({behavior:'smooth',block:'start'});const r=$c('#esR');if(r)setTimeout(()=>r.focus(),300)}},true);
+/* ---------- 55 · Personagens (Mestre) ---------- */
+const CH149={q:'',f:'',ab:null,ed:false};
+const chrId149=nome=>{try{const p=chrPkDe142(nome);if(p)return p}catch(e){}return Object.keys(PL).find(k=>PL[k][0]===nome)||null};
+function chr149Lista(){const q=CH149.q.trim().toLowerCase();const L=CHR_CAT.filter(x=>(!q||x.nome.toLowerCase().includes(q))&&(!CH149.f||(CH149.f==='sem'?!chrPkDe142(x.nome):x.area===CH149.f))).sort((a,b)=>a.nome.localeCompare(b.nome,'pt'));
+  return L.length?L.map(x=>{const e=chrEl(x)||'elemento não definido',ok=!!chrPkDe142(x.nome);return '<button type="button" class="ch149r'+(CH149.ab===x.nome?' on':'')+'" data-ch149="'+esc(x.nome)+'"><span class="av147" style="width:30px;height:30px;line-height:26px;font-size:12px;background:'+(ELC147[String(e).split('/')[0]]||'#7A5BA8')+'">'+esc(x.nome[0])+'</span><span class="ch149n"><b>'+esc(x.nome)+'</b><small>'+esc(x.area)+' · '+esc(e)+'</small></span>'+(ok?'<span class="ch149ok" aria-label="tem pacote jogável">'+OK147+'</span>':'<small class="mut">sem pacote</small>')+'</button>'}).join(''):'<span class="mut">Ninguém com esse filtro.</span>'}
+{const _c=renderChr;renderChr=function(){_c.apply(this,arguments);try{chr149()}catch(e){console.error(e)}}}
+function chr149(){const el=$c('#ctChrB');if(!el||!isM())return;const hs=[...el.querySelectorAll(':scope > h3.ch')],hP=hs.find(h=>/^Personagens/.test(h.textContent));
+  if(hP){const box=document.createElement('div');box.className='ch149old';box.hidden=true;let x=hP.nextElementSibling;while(x){const n=x.nextElementSibling;box.appendChild(x);x=n}hP.replaceWith(box)}
+  secoes149(el,'chr',[]);
+  const com=CHR_CAT.filter(x=>chrPkDe142(x.nome)).length;
+  const top='<p class="mut ch149c">'+CHR_CAT.length+' personagens · '+com+' com pacote jogável</p><label class="it147b"><span aria-hidden="true">⌕</span><input id="ch149q" type="search" placeholder="Buscar" value="'+esc(CH149.q)+'" aria-label="Buscar personagem"></label>'
+   +'<div class="pl146">'+[['','Todos'],['sem','Sem pacote']].concat(AREAS.map(a=>[a,a])).map(([k,t])=>'<button type="button" class="pl146b'+(CH149.f===k?' on':'')+'" data-ch149f="'+esc(k)+'">'+esc(t)+'</button>').join('')+'</div><div class="pnl ch149l" id="ch149l">'+chr149Lista()+'</div>';
+  el.insertAdjacentHTML('afterbegin',top);folha149()}
+function folha149(){let f=document.getElementById('ch149sh');const nome=CH149.ab,box=$c('#ctChrB');if(!nome||!box||view!=='chr'){if(f)f.remove();return}
+  const x=CHR_CAT.find(c=>c.nome===nome);if(!x){if(f)f.remove();return}const id=chrId149(nome),c=id&&CH[id],e=chrEl(x)||'elemento não definido';
+  if(!f||f.parentNode!==box){if(f)f.remove();f=document.createElement('div');f.id='ch149sh';f.className='ch149sh';box.appendChild(f)}
+  const noJogo=id&&CHARS().includes(id);
+  f.innerHTML='<div class="ch149fu" data-ch149x="1"></div><div class="ch149fo" role="dialog" aria-label="'+esc(nome)+'"><i class="ch149al"></i><div class="ch149h"><span class="av147" style="width:38px;height:38px;line-height:34px;font-size:15px;background:'+(ELC147[String(e).split('/')[0]]||'#7A5BA8')+'">'+esc(nome[0])+'</span><span><b>'+esc(nome)+'</b><small>'+esc(x.area)+' · '+esc(e)+(id&&NPC.includes(id)?' · NPC':'')+'</small></span></div>'
+   +(c&&c.hp?'<div class="ch149v">'+[['Vida',c.hp],['Oniro',c.on],['Dano',c.dm]].map(([l,v])=>'<div><b>'+esc(v)+'</b><small>'+l+'</small></div>').join('')+'</div>':'<p class="mut">Sem ficha de combate ainda'+(id?'':' (não está no jogo)')+'.</p>')
+   +'<div class="row ch149b">'+(noJogo?'<button type="button" data-ch149a="fic">Ficha</button><button type="button" data-ch149a="dk">Baralho</button>':'')+'<button type="button" data-ch149a="tags">Tags e elemento</button></div><div class="ch149ed" hidden></div><button type="button" class="ch149fe" data-ch149x="1">Fechar</button></div>';
+  if(CH149.ed){const ed=f.querySelector('.ch149ed'),inp=[...box.querySelectorAll('.ch149old [data-chel]')].find(i=>i.dataset.chel===nome);if(ed&&inp){let r=inp;while(r.parentNode&&!(r.parentNode.classList&&r.parentNode.classList.contains('pnl')))r=r.parentNode;ed.appendChild(r);ed.hidden=false;r.querySelectorAll('details').forEach(d=>d.open=true)}}}
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='ch149q'){CH149.q=e.target.value;const l=$c('#ch149l');if(l)l.innerHTML=chr149Lista()}});
+document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;const b=t.closest('#ctChrB [data-ch149],#ctChrB [data-ch149f],#ch149sh [data-ch149x],#ch149sh [data-ch149a]');if(b&&b.closest('.ch149old'))return;if(!b)return;e.preventDefault();e.stopPropagation();
+  if(b.dataset.ch149f!==undefined){CH149.f=b.dataset.ch149f;return renderChr()}
+  if(b.dataset.ch149){CH149.ab=b.dataset.ch149;CH149.ed=false;$c('#ch149l')&&($c('#ch149l').innerHTML=chr149Lista());return folha149()}
+  if(b.dataset.ch149x){CH149.ab=null;CH149.ed=false;const l=$c('#ch149l');if(l)l.innerHTML=chr149Lista();return folha149()}
+  const a=b.dataset.ch149a,nome=CH149.ab,id=chrId149(nome);
+  if(a==='fic'){CH149.ab=null;folha149();FICW=id;show('fic');return}
+  if(a==='dk'){CH149.ab=null;folha149();DKUI.id=id;show('dk');return}
+  if(a==='tags'){CH149.ed=true;folha149()}},true);
+/* a folha fica dentro de #ctChrB e recebe a própria linha do personagem: elemento e tags valem pelos manipuladores de sempre (exigem #ctChrB) */
+{const _s=show;show=function(v){const r=_s.apply(this,arguments);if(v!=='chr'){CH149.ab=null;const f=document.getElementById('ch149sh');if(f)f.remove()}return r}}
+/* ---------- 56 · Tabuleiros ---------- */
+{const _t=renderTab;renderTab=function(){_t.apply(this,arguments);try{tab149()}catch(e){console.error(e)}}}
+function tab149(){const el=$c('#ctTabB');if(!el||!isM())return;const bt=el.querySelector(':scope > .bt');if(!bt)return;
+  const novo=bt.querySelector('[data-tbm="novo"]'),selP=bt.querySelector('#tbmP'),txt=bt.querySelector('[data-tbm="texto"]');
+  const its=[...el.querySelectorAll(':scope > .it')];its.forEach(it=>{it.removeAttribute('style');it.classList.add('tb149r');const ed=it.querySelector('[data-tbm="ed"]');if(ed)ed.classList.add('pri')});
+  if(its.length){const l=document.createElement('div');l.className='pnl tb149l';its[0].before(l);its.forEach(i=>l.appendChild(i))}
+  const n=its.length,h=el.querySelector(':scope > p.hint');if(h)h.insertAdjacentHTML('beforebegin','<p class="mut ch149c">'+n+' tabuleiro'+(n===1?'':'s')+' nesta campanha</p>');
+  if(txt){const d=document.createElement('div');d.innerHTML=gav146('tab:texto','Colar texto','de um tabuleiro exportado','<p class="mut">Cole o texto de um tabuleiro exportado do editor.</p>',false);const g=d.firstChild;g.querySelector('.gv146b').appendChild(txt);el.appendChild(g)}
+  const fx=document.createElement('div');fx.className='tb149fx';if(novo){novo.classList.add('pri');fx.appendChild(novo)}if(selP){selP.setAttribute('aria-label','Copiar um tabuleiro pronto');selP.options[0].textContent='Copiar pronto…';fx.appendChild(selP)}el.appendChild(fx);bt.remove()}
+/* ---------- 57 · Pendentes ---------- */
+{const _p=renderPdt;renderPdt=function(){_p.apply(this,arguments);try{pdt149()}catch(e){console.error(e)}}}
+function pdt149(){const el=$c('#ctPdtB');if(!el||!isM())return;
+  const prog=new Set(PESLIST.map(x=>x.id)),okP=PES_CAT.filter(x=>prog.has(x.id)).length;let comP=0;try{comP=CHR_CAT.filter(x=>chrPkDe142(x.nome)).length}catch(e){}
+  let d={cartas:0,man:[],fd:0,sem:[]};try{d=fiscalData()}catch(e){}const totC=d.cartas+d.fd,autoC=totC-d.man.length-d.sem.length;
+  const fis=[...el.querySelectorAll(':scope > .pnl')].find(p=>/Fiscalização/.test(p.textContent));
+  secoes149(el,'pdt',[]);
+  if(fis){const x=document.createElement('div');x.innerHTML=gav146('pdt:fis','Efeito manual',(d.man.length+d.sem.length)+' itens',' ',false);const g=x.firstChild,b=g.querySelector('.gv146b');b.innerHTML='';fis.classList.add('gv146p');b.appendChild(fis);el.appendChild(g)}
+  el.insertAdjacentHTML('afterbegin',barra149('Pesadelos programados',okP,PES_CAT.length,'#7A5BA8')+barra149('Personagens com pacote',comP,CHR_CAT.length,'#2E8B57')+barra149('Cartas, fardos e devaneios com efeito automático',autoC,totC,'#4B5FA8'))}
+(function(){const css=`
+#ctroot .dk149c{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:10px;background:#1D2147;color:#FFF6EC;border-radius:12px;padding:8px 12px;margin:6px 0}
+#ctroot .dk149c b{font:700 20px Bitter,Georgia,serif}#ctroot .dk149c span{color:#D9D4F0;font-size:13px}
+#ctroot .dk149et{display:flex;align-items:center;gap:8px}#ctroot .dk149et b{flex:1;font-family:Bitter,Georgia,serif}#ctroot .dk149et button{min-height:0;padding:4px 10px;margin:0;font-size:12.5px}
+#ctroot .dk149g{display:flex;flex-direction:column;gap:6px;margin-top:6px}#ctroot .dk149g>button{align-self:flex-start;min-height:0;padding:4px 10px;font-size:12.5px;margin:0}
+#ctroot .dk149ct{display:flex;justify-content:space-between;align-items:baseline}#ctroot .dk149ct small{color:#5B5A7E}
+#ctroot .dk149bars{display:flex;align-items:flex-end;gap:8px;height:74px;margin-top:4px}#ctroot .dk149bars>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px}
+#ctroot .dk149bars i{display:block;width:100%;background:#1D2147;border-radius:5px 5px 0 0;min-height:2px}#ctroot .dk149bars span{font:600 11px Inter,system-ui,sans-serif}#ctroot .dk149bars small{font-size:10.5px;color:#5B5A7E}
+#ctroot .dk149l{padding:2px 10px}#ctroot .dk149r{display:flex;align-items:center;gap:6px;padding:6px 0;border-top:1px solid #E4DDF0}#ctroot .dk149r:first-child{border-top:0}
+#ctroot .dk149k{width:22px;height:22px;border-radius:50%;border:1.3px solid #1D2147;font:700 11px/20px Inter,system-ui,sans-serif;text-align:center;flex:none}
+#ctroot .dk149n{flex:1;min-width:0}#ctroot .dk149n small{color:#5B5A7E}
+#ctroot .dk149r button{width:32px;height:32px;min-height:0;padding:0;margin:0;border-radius:9px;font-size:17px}#ctroot .dk149q{min-width:38px;text-align:center}#ctroot .dk149q small{color:#5B5A7E;font-weight:400}
+#ctroot .ch149l{padding:2px 10px}
+#ctroot .ch149r{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:transparent!important;border:0!important;border-top:1px solid #E4DDF0!important;border-radius:0!important;box-shadow:none!important;padding:7px 0!important;margin:0!important;color:#1D2147;min-height:0;font:inherit}
+#ctroot .ch149r:first-child{border-top:0!important}#ctroot .ch149r.on{background:#EEE9F7!important}
+#ctroot .ch149n{flex:1;min-width:0;display:flex;flex-direction:column}#ctroot .ch149n small{color:#5B5A7E;font-size:11.5px}
+#ctroot .ch149ok{width:22px;height:22px;border-radius:50%;background:#DCEBD5;color:#2E6B44;display:flex;align-items:center;justify-content:center;flex:none}
+.ch149sh{position:fixed;inset:0;z-index:70}.ch149fu{position:absolute;inset:0;background:rgba(29,33,71,.35)}
+.ch149fo{position:absolute;left:0;right:0;bottom:0;max-height:80vh;overflow:auto;background:#FFFDF8;color:#1D2147;border-radius:20px 20px 0 0;padding:10px 14px calc(14px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 18px rgba(29,33,71,.25);max-width:620px;margin:0 auto}
+.ch149al{display:block;width:40px;height:4px;border-radius:2px;background:#D9D1EE;margin:0 auto 8px}
+.ch149h{display:flex;align-items:center;gap:10px}.ch149h b{display:block;font:700 16px Bitter,Georgia,serif}.ch149h small{color:#5B5A7E}
+.ch149v{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0;text-align:center}.ch149v>div{background:#F6F2EB;border-radius:10px;padding:6px}.ch149v b{display:block;font:700 18px Bitter,Georgia,serif}.ch149v small{font-size:11px;color:#5B5A7E}
+.ch149b button{flex:1}.ch149ed{margin-top:8px;border-top:1px solid #E4DDF0;padding-top:6px}.ch149fe{width:100%;margin-top:10px}
+.ch149sh .av147{display:inline-block;border-radius:50%;color:#FFFDF8;text-align:center;font-family:Bitter,Georgia,serif;font-weight:700;border:2px solid #FFFDF8;flex:none}
+#ctroot .tb149l{padding:2px 12px}#ctroot .tb149r{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #E4DDF0}#ctroot .tb149r:first-child{border-top:0}
+#ctroot .tb149r>svg,#ctroot .tb149r>canvas,#ctroot .tb149r>img,#ctroot .tb149r>div:first-child:not(:last-child){flex:none;max-width:84px;max-height:64px;border-radius:6px;overflow:hidden}
+#ctroot .tb149r>div:last-child{flex:1;min-width:0}#ctroot .tb149r button{min-height:0;padding:4px 10px;font-size:12.5px;margin:0}
+#ctroot .tb149fx{position:sticky;bottom:calc(var(--ct148bar,84px) + 6px);z-index:4;display:flex;gap:8px;margin-top:10px}#ctroot .tb149fx>*{flex:1;min-width:0}#ctroot .tb149fx button{box-shadow:0 4px 12px rgba(29,33,71,.25)}
+#ctroot .pd149b{margin:8px 0}#ctroot .pd149t{display:flex;justify-content:space-between;align-items:baseline;gap:8px}#ctroot .pd149t b{font-family:Bitter,Georgia,serif}#ctroot .pd149t small{color:#5B5A7E;white-space:nowrap}
+#ctroot .pd149i{display:block;height:8px;border-radius:4px;background:#E4DDF0;margin-top:6px;overflow:hidden}#ctroot .pd149i>i{display:block;height:100%;border-radius:4px}`;const s=document.createElement('style');s.id='ct149';s.textContent=css;document.head.appendChild(s)})();
+window.CT149={CH149,dk149,chr149,tab149,pdt149,ren:{dk:()=>renderDk(),chr:()=>renderChr(),tab:()=>renderTab(),pdt:()=>renderPdt()}};
 
 /* [1.2.141] o Damião passou a ser de Água no catálogo: uma troca antiga feita pelo Mestre (Cósmico) deixaria de valer */
 try{if(isM()&&CHRD&&CHRD.el&&CHRD.el['Damião Santana']==='Cósmico'){delete CHRD.el['Damião Santana'];saveChr()}}catch(e){}
