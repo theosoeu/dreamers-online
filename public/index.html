@@ -1206,7 +1206,7 @@ const salvar=(usados,f)=>{if(usados.has(f.modelo))throw new Error('Modelo já us
 const apagar=(usados,f)=>usados.delete(f.modelo);
 return {ARQ,ATTR,ELEM,BASICAS,DISTINTAS,ONIRO,TAM,COPIAS,atributos,oniMax,cabe,contaBasicas,baralho,idModelo,todosModelos,livres,gerar,trocarGenero,salvar,apagar};})();
 const FIGPOOL=(()=>{const o={};DB.forEach(c=>{if(c.ty=='carta'&&FIG.ELEM.includes(c.pack))(o[c.pack]=o[c.pack]||[]).push({n:c.n,c:c.c})});return o})();
-const SAVE_SCHEMA=13,GAME_VER='1.2.147';
+const SAVE_SCHEMA=13,GAME_VER='1.2.148';
 const MIGR={12:d=>{/* 12→13 (exp notas): SV.nt = {eq,dc,ms}, cada um {rev,seq,e:[nota]} */if(!d.nt||typeof d.nt!='object'||Array.isArray(d.nt))d.nt={};return d},11:d=>{/* 11→12 (exp diário): SV.dia = {id:{r,e:[{u,t,c,m}]}} */if(!d.dia||typeof d.dia!='object'||Array.isArray(d.dia))d.dia={};return d},10:d=>{/* 10→11 (exp inventário): SV.inv = {id:{r,notas,it:[{u,n,d,q}]}} */if(!d.inv||typeof d.inv!='object'||Array.isArray(d.inv))d.inv={};return d},9:d=>{/* 9→10 (exp perícias): SV.per = {id:{c:{perícia:'t'|'f'|'x'},e:{n,d}}} */if(!d.per||typeof d.per!='object'||Array.isArray(d.per))d.per={};return d},8:d=>{/* 8→9 (1.2.26): SV.pfi = ficha simples (Vida e Oniro) dos Pesadelos */if(!d.pfi||typeof d.pfi!='object'||Array.isArray(d.pfi))d.pfi={};return d},7:d=>{/* 7→8 (1.2.24): SV.pes = Pesadelos conhecidos da Evory ({evory:['Bamba']}) e SV.pesp = passiva de Pesadelo escolhida ({evory:'Trem das Onze'}) */if(!d.pes||typeof d.pes!='object'||Array.isArray(d.pes))d.pes={};if(!d.pesp||typeof d.pesp!='object'||Array.isArray(d.pesp))d.pesp={};return d},6:d=>{/* 6→7 (1.2.11): SV.fg = Figurantes salvos (id → {modelo,nome,gen,attrs,deck,oniMax,faltaram}); o estado Usado do catálogo vem deles */if(!d.fg||typeof d.fg!='object'||Array.isArray(d.fg))d.fg={};return d},5:d=>{/* 5→6 (1.2.3): SV.dvl = devaneios que o Mestre trancou de novo, por personagem (impede o desbloqueio automático) */if(!d.dvl||typeof d.dvl!='object')d.dvl={};return d},4:d=>{/* 4→5 (1.2.1): SV.fi = ficha de parâmetros por personagem (criada na Área do Mestre) */if(!d.fi||typeof d.fi!='object')d.fi={};return d},3:d=>{/* 3→4 (v41): SV.cb = cardback escolhido por personagem; SV.cbu = cardbacks liberados além dos padrão */if(!d.cb||typeof d.cb!='object')d.cb={};if(!d.cbu||typeof d.cbu!='object')d.cbu={};return d},2:d=>{/* 2→3 (v35): SV.me guarda o personagem escolhido no modo Jogador */if(d.me===undefined)d.me=null;return d},1:d=>{/* 1→2: Fumaça do Wilde (c146) sai; a de Fogo padrão (c58) toma o lugar no baralho salvo */const mg=o=>{if(o&&o.c146){o.c58=Math.min(3,(o.c58||0)+o.c146);delete o.c146}};Object.values(d.own||{}).forEach(mg);Object.values(d.deck||{}).forEach(mg);return d}};
 const objO=o=>o&&typeof o=='object'&&!Array.isArray(o)?o:{};
 function migrate(d){d=objO(d);const v0=Math.max(1,Math.floor(+d.v)||1);let v=v0;while(v<SAVE_SCHEMA){if(MIGR[v])d=MIGR[v](d)||d;v++}d.v=Math.max(v,v0);return d}
@@ -1221,7 +1221,7 @@ function normSV(d){d=objO(d);['pts','own','deck','fard','dev','nf','x','m','cb',
   for(const k in o){if(K[k])o[k]=Math.max(0,Math.floor(+o[k])||0);else{xo[k]=o[k];delete o[k]}}
   for(const k in xo)if(K[k]&&o[k]===undefined){o[k]=xo[k];delete xo[k]}
   if(!Object.keys(xo).length)delete X[id]}});
-  for(const id in d.fi){const f=objO(d.fi[id]);if(!PL[id]){delete d.fi[id];continue}d.fi[id]=FIK.reduce((o,[k])=>(o[k]=Math.max(0,Math.min(10,Math.floor(+f[k])||0)),o),{})}
+  for(const id in d.fi){const f=objO(d.fi[id]);if(!PL[id]&&!/^[a-z][a-z0-9_]{1,23}$/.test(id)){delete d.fi[id];continue}d.fi[id]=FIK.reduce((o,[k])=>(o[k]=Math.max(0,Math.min(10,Math.floor(+f[k])||0)),o),{})}
   if(typeof d.me!='string'||!PL[d.me]||['seoyeon','wilde','will','sanah','fall','lowen','geronimo','balaprada','bamba','haoua','giroud','melisa','ras'].includes(d.me))d.me=null;
  return d}
 /* ===== Fichas (1.2.1): parâmetros do guia (0–10, 30 pontos) -> valores de combate. Tabelas lidas das páginas 6–11 do guia. ===== */
@@ -1940,6 +1940,7 @@ async function nvPull(){if(!ONLINE||NV.busy)return 0;const ids=nvIds();if(!ids.l
   const P=r.j.pers,conf=[],ad=[];
   for(const id of ids){const rm=P[id],loc=nvSl(id),lh=nvH(nvJ(loc));
    if(!rm){if(ROLE!='a'&&!nvEmpty(loc))up.push(id);continue}
+   if(ROLE!='a'&&nvEmpty(loc)&&rm.dados&&!nvEmpty(rm.dados)){ad.push(id);continue} /* [1.2.148] aparelho sem nada: pega o do site, nunca apaga o site */
    if(NV.rev[id]===rm.rev){if(lh!=NV.h[id]){if(ROLE=='a')ad.push(id);else up.push(id)}continue}
    const mud=ROLE=='a'?false:NV.rev[id]===undefined?nvProg(loc):lh!=NV.h[id];
    if(!mud)ad.push(id);else conf.push(id)}
@@ -1953,7 +1954,7 @@ async function nvPull(){if(!ONLINE||NV.busy)return 0;const ids=nvIds();if(!ids.l
  if(up.length)nvPush(0,up);return ch}
 function nvPush(d,only){if(!ONLINE||ROLE=='a')return;clearTimeout(NV.tm);NV.tm=setTimeout(()=>nvPushNow(only),d===undefined?900:d)}
 async function nvPushNow(only){if(!ONLINE||ROLE=='a'||NV.busy2)return;const ids=(only||nvIds()).filter(i=>!NV.hold.has(i));if(!ids.length)return;NV.busy2=1;let velho=0,rede=0;
- try{for(const id of ids){const s=nvSl(id),h=nvH(nvJ(s));if(h==NV.h[id])continue;if(nvEmpty(s)&&NV.rev[id]===undefined)continue;
+ try{for(const id of ids){const s=nvSl(id),h=nvH(nvJ(s));if(h==NV.h[id])continue;if(nvEmpty(s))continue;
    const hd={'Content-Type':'application/json'};if(ROLE=='m'&&NV.pw)hd['X-Mestre']=NV.pw;else if(ROLE=='j'){const ch=pvChave(id);if(ch)hd['X-Chave']=ch}
    const r=await nvFetch('/api/campanha/'+id,{method:'PUT',headers:hd,body:JSON.stringify({dados:s,base:NV.rev[id]||0,ver:GAME_VER})});
    if(r.st==200){NV.rev[id]=r.j.rev;NV.h[id]=h;NV.t=Date.now();NV.msg=''}
@@ -10305,7 +10306,7 @@ document.addEventListener('click',async e=>{const b=e.target&&e.target.closest&&
   if(b.dataset.p7bak){let t=null;try{t=localStorage.getItem('dreamers.v1.bak')}catch(er){}if(t)await importSave(t,null);return}
   if(b.dataset.p7wipe){const a=await ask('Apagar o save deste aparelho?','Estabilidade, cartas, baralhos e fardos guardados neste navegador saem daqui. Uma cópia fica em “Cópias automáticas”.',[{t:'Continuar',v:1},{t:'Cancelar',v:0}]);if(!a)return;
     const c=await ask('Tem certeza?','Esta é a última confirmação. A página vai recarregar.',[{t:'Sim, apagar',v:1},{t:'Cancelar',v:0}]);if(!c)return;
-    try{localStorage.setItem('dreamers.v1.bak',JSON.stringify(SV));localStorage.removeItem('dreamers.v1')}catch(er){}location.reload()}},true);
+    try{localStorage.setItem('dreamers.v1.bak',JSON.stringify(SV));localStorage.removeItem('dreamers.v1');localStorage.removeItem('dreamers.nuvem')}catch(er){}location.reload()}},true);
 
 /* ---------- 42 · Sala online (Mestre) ---------- */
 const S7={ab:null};

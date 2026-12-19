@@ -4,6 +4,9 @@ Este pacote sobe, de uma vez e num só endereço, o jogo e o servidor das salas 
 (Cloudflare Worker + Durable Object). Você só faz isso uma vez; depois, para atualizar o
 jogo, é só trocar o arquivo e repetir o passo 5.
 
+## FICHAS QUE SUMIAM DO SITE (1.2.148)
+O servidor é o mesmo da 1.2.141. Publique a pasta `public/` de novo (ou envie ao GitHub, se o Worker estiver ligado ao repositório). Corrige: as fichas de Ras, Jimmy e Damião sumiam ao abrir o jogo e eram apagadas no site; e um aparelho que perdia o save (inclusive pelo botão Apagar tudo deste aparelho) apagava as fichas do site. Depois de publicar, salve de novo as fichas desses três na Área do Mestre.
+
 ## CORREÇÃO DO ERRO ERR_FAILED (1.2.147b)
 Só o arquivo `public/sw.js` mudou (o jogo é o mesmo da 1.2.147). Publique a pasta `public/` inteira de novo. O service worker antigo abria a página por uma cópia que o servidor tinha redirecionado (/index.html → /), e o Chrome recusa isso com ERR_FAILED. Depois de publicar, cada aparelho volta sozinho na segunda vez que abrir o site. Se algum continuar travado, apague os dados do site no navegador.
 
