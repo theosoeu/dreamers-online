@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dreamers</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%E2%98%81%EF%B8%8F%3C/text%3E%3C/svg%3E">
@@ -700,7 +700,7 @@ const TGX={Cobre:'Cobre: cada ponto funciona como 1 de Armadura e define o dano 
 const tgify=(h,p)=>h.replace(/<span class="tg"( title="[^"]*")?>([^<]*)<\/span>/g,(m,ti,t)=>{const k=t.replace(/ [+\d].*$/,'').replace(/^\+\d+ dano$/,'+dano');return `<span class="tg"${ti||''} data-t="${p.i}|${k}">${t}</span>`});
 function pan(p){return tgify(pan0(p),p)}
 function pan0(p){const f=(v,m,c)=>`<div class="bar"><i style="width:${Math.max(0,v/m*100)}%;background:${c}"></i></div>`;
- return `<div class="p ${G.cur==p.i?'on':''}">${cbBtn(p)}<div class="pi">${ptBtn(p)}<h2>${p.c.nm} <small>J${p.i+1} · ${tmL(p.tm)}${ctlTag(p)}</small>${dkCnt(p)}</h2>${hdRow(p)}${fardoCard(p)}Vida ${p.hp}/${p.mhp}${f(p.hp,p.mhp,'#c0182a')}Oniro ${p.on}/${p.c.on}${f(p.on,p.c.on,'#fff')}Estabilidade ${p.es}${f(p.es,Math.max(p.es0,p.es,1),'#14142a')}
+ return `<div class="p ${G.cur==p.i?'on':''}">${cbBtn(p)}<div class="pi">${ptBtn(p)}<h2>${p.c.nm} <small>J${p.i+1} · ${tmL(p.tm)}${ctlTag(p)}</small>${dkCnt(p)}</h2>${hdRow(p)}${fardoCard(p)}Vida ${p.hp}/${p.mhp}${f(p.hp,p.mhp,'#c0182a')}${(!window.vis148||window.vis148(p))?`Oniro ${p.on}/${p.c.on}${f(p.on,p.c.on,'#fff')}Estabilidade ${p.es}${f(p.es,Math.max(p.es0,p.es,1),'#14142a')}`:'<span class="oc148">Oniro e Estabilidade ocultos (o Sexto Sentido revela)</span>'}
  ${G.tgx&&G.tgx.split('|')[0]==p.i?`<div class="tgx">${TGX[G.tgx.split('|')[1]]||''}${G.tgx.split('|')[1]=='Cemitério'?graveInfo(p):''}${G.tgx.split('|')[1]=='Imunidades'?evInfo(p):''}</div>`:''}${p.cobre?`<span class="tg">Cobre ${p.cobre}</span>`:''}${p.alt?(p.id=='kaz'&&!p.bot?`<button class="altb" data-alt="${p.i}">Altitude ${p.alt}</button>`:`<span class="tg">Altitude ${p.alt}</span>`):''}${p.i==G.cur&&!p.bot&&canGv(p)?`<button class="altb" data-gv="${p.i}">Cemitério ${p.grave.length}</button>`:''}${salPanel(p)}${p.arr>0&&!p.bot?`<button class="altb" data-arr="${p.i}">Arranque ${p.arr}</button>`:''}${p.fru>0&&!p.bot?`<button class="altb" data-fru="${p.i}">Frustração ${p.fru}</button>`:''}${p.fb?`<span class="tg">${Object.entries(p.fb).filter(e=>e[1]).map(e=>(e[0]=='esq'||e[0]=='bl'?'+'+e[1]*5+'%':'+'+e[1])+' '+({dm:'dano',mv:'mov.',rg:'alcance',esq:'esq.',bl:'bloq.'})[e[0]]).join(' ')}</span>`:''}${p.tmpArm?`<span class="tg">Armadura +${p.tmpArm}</span>`:''}${p.debt?`<span class="tg">Dívida ${p.debt}</span>`:''}${p.sur?`<span class="tg">Atrapalhado +${p.sur}</span>`:''}${[...beeTags(p),[p.lentes,'Lentes'],[p.veu,'Véu'],[p.ossu,'Ossuário'],[p.resto,'Restos Mortais'],[p.inc,'Incandear'],[p.cinz,'Cinzas'],[p.intr,'Interruptor'],[p.noT,'Entre Mundos'],[p.rit,'Ritmo '+p.rit],[p.eq&&p.eq.botas,'Botas'],[p.eq&&p.eq.peit,'Peitoral'],[p.eq&&p.eq.pern,'Pernas'],[p.eq&&p.eq.mano,'Manoplas'],[p.imp,'Impulso '+p.imp],[p.cerco,'Cerco'],[p.risk,'Arriscada'],[p.cad>0,'Cadência -1 Oniro'],[p.af,'Abertura Forçada'+(p.af&&G.pl[p.af.t]?' ('+G.pl[p.af.t].c.nm+')':'')],[p.pos>0,'Positividade +'+p.pos],[p.band,'Bandeira'],[p.down,'Derrubado'],[p.mal,p.mal>1?'Maldição '+p.mal:'Maldição'],[p.vajra,'Vajra'],[p.compr,'Compreender'],[p.europa,'Europa'],[(p.rad||0)>0&&!p.europa,'Corpo '+(2*(p.rad||0)+1)+'x'+(2*(p.rad||0)+1)],[G&&G.reino===p.i,'Reino dos Mortos'],[p.vw,'Largura +'+p.vw],[p.gcR,'Reativo (Guardião)'],[hasF(p,'Céu Estrelado')&&stars(p)>0,'Estrelas '+stars(p)],...evTags(p)].filter(a=>a[0]).map(a=>`<span class="tg">${a[1]}</span>`).join('')}${p.id=='dyuran'&&p.bonus?`<span class="tg">+${p.bonus} dano</span>`:''}${typeof apoTags=='function'?apoTags(p):''}
  ${p.can?`<span class="tg">Canalizando um devaneio</span>`:''}${hidUI(p)}${p.id=='nox'?`<span class="tg" title="${p.grave.map(i=>K[i].n).join(', ')}">Cemitério ${p.grave.length}</span>${p.i==G.cur&&!G.hide&&p.grave.includes('cremar')?'<button data-cr="1">Cremar: destruir (+2 Armadura)</button>':''}`:''}</div></div>`}
 function board(){const L=G.pick?G.pick.list:[];let h='';for(let y=0;y<G.n;y++)for(let x=0;x<G.n;x++){const k=key(x,y),t=G.t[k],q=G.pl.find(q=>q.x==x&&q.y==y),gl=t?(t.k=='m'?'▦':t.k=='n'?'≈':t.k=='v'?'☁':t.k=='f'?'≀':t.k=='a'?'⌂':t.k=='u'?'✝':({w:'⇄',b:'∿',o:'✧',g:'☂',z:'▓',i:'◌',q:'⁂',r:'♨',k:'ϟ',h:'✺',y:'⇊',j:'◎',x:'⛔',l:'◈',N:'↺',M:'∞',e:'⋔',S:'⛰',D:'≋'})[t.k]||'✱'):'',oc=G.pl.some(u=>u.hp>0&&u.x==x&&u.y==y);h+=`<div class="c ${t?'t'+t.k:''} ${G.dv&&G.dv[k]?'dra':''} ${G.euw&&G.euw.s.has(k)?'ew':''} ${G.sal&&G.sal[k]?'sal':''} ${G.reino!=null?'rm':''} ${L.includes(k)?'pk':''} ${(G.sk||[]).some(a=>cheb(a,{x,y})<=1)?'sk':''}" data-k="${k}">${gl}${t&&t.k=='m'?`<small>${t.hp}</small>`:''}${G.dv&&G.dv[k]?'<i class="dm">D</i>':''}${G.sal&&G.sal[k]?`<i class="sl">S${G.sal[k]}</i>`:''}${mk2(k)}${G.pl.filter(u=>u.hp>0&&u.x==x&&u.y==y).map(u=>{const im=TOKIMG[u.id]&&/^tokens\/[a-z0-9_-]+\.webp$/.test(TOKIMG[u.id])?TOKIMG[u.id]:'',bg=(u.rad||0)>0?`width:calc(${(2*u.rad+1)*100}% - 12%);font-size:${14+4*u.rad}px;`:'',st=bg+(im?`background-image:url(${im}?v=${GAME_VER});`:''),tx=`${u.c.nm[0]}${u.i+1}`;return `<b class="tk p${u.i}${(u.rad||0)>0?' big':''}${im?' im':''}"${st?` style="${st}"`:''}>${im?`<i class="tn">${tx}</i>`:tx}</b>`}).join('')}${t&&oc?`<i class="ts">${gl}</i>`:''}</div>`}return h}
@@ -9677,7 +9677,7 @@ function arruma(){const app=document.getElementById('app');if(!app)return;
   if(P){const mh=P.mhp||(P.c&&P.c.hp)||P.hp,mo=(P.c&&P.c.on)||0;
     topo.innerHTML='<button type="button" class="lu142quem" data-lu142f="'+P.i+'"><b>'+(nomeJ(P)[0]||'?')+'</b><span>'+nomeJ(P)+'</span></button>'
      +'<span class="lu142pi" title="Vida"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#C0392B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>'+P.hp+'/'+mh+'</span>'
-     +(P.on!=null?'<span class="lu142pi" title="Oniro"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#4B5FA8" stroke-width="2.4" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>'+P.on+(mo?'/'+mo:'')+'</span>':'')
+     +(P.on!=null&&(!window.vis148||window.vis148(P))?'<span class="lu142pi" title="Oniro"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#4B5FA8" stroke-width="2.4" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>'+P.on+(mo?'/'+mo:'')+'</span>':'')
      +'<button type="button" class="lu142fic" data-lu142f="'+P.i+'">Ficha</button>'}
   [...d.children].forEach(x=>{if(x!==topo)x.remove()});
   // a mão (.hd) e as ações (.ac) continuam dentro de #app (o arrasto das cartas e o "Mais" procuram lá); só ficam presas embaixo
@@ -10505,6 +10505,47 @@ details.p7gv>summary{cursor:pointer}details.p7gv>summary b{font-family:Bitter,Ge
 `;
 const s=document.createElement('style');s.id='menu147';s.textContent=css;document.head.appendChild(s);
 window.M147={C7,B7,G7,I7,N7,P7LOG,GL7,tagCor7,glos7,col7Lista};
+})();
+
+/* ===== 1.2.148 · Correções pedidas pelo usuário (19/12)
+   1. A barra de baixo (doca da luta e barra da Campanha) não cobre mais janelas nem os últimos botões da página (ex.: Confirmar descarte).
+   2. Tocar num marcador de efeito, numa casa com marcadores ou numa etiqueta de condição mostra o que ela faz (o title não aparece no toque).
+   3. Oniro e Estabilidade do oponente ficam ocultos; o Sexto Sentido revela, junto com os fardos ativos e as cartas viradas (como já era).
+   (A cor da fonte: o jogo passa a declarar color-scheme "only light" / dark no <head>, para o navegador não escurecer a página por conta própria.) ===== */
+(function(){
+const e8=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+/* ---------- 3 · quem está olhando ---------- */
+function viewer148(){if(typeof G==='undefined'||!G||!G.pl)return null;const c=G.pl[G.cur];if(c&&!c.bot)return c;return G.pl.find(q=>!q.bot&&q.hp>0)||null}
+window.vis148=q=>{try{if(typeof G==='undefined'||!G||!q||G.over)return true;const V=viewer148();if(!V)return true;if(q===V||(q.tm!=null&&q.tm===V.tm))return true;return !!((V.seen||{})[q.i])}catch(e){return true}};
+try{if(typeof K!=='undefined'&&K.sexto){K.sexto.d=p=>'Até o seu próximo turno, veja o Oniro, a Estabilidade e os fardos ativos do oponente, e até '+p.c.sx+' carta(s) virada(s) dele.';
+  const _g=K.sexto.go;K.sexto.go=async function(p){const r=await _g.apply(this,arguments);try{const q=op(p);if(q)lg('Sexto Sentido: '+p.c.nm+' também vê o Oniro ('+q.on+') e a Estabilidade ('+q.es+') de '+q.c.nm+' até o próximo turno')}catch(e){}return r}}}catch(e){}
+/* ---------- 2 · balão para marcadores e condições ---------- */
+const TX=t=>{try{const k=Object.keys(TGX).find(k=>t.startsWith(k));return k?String(TGX[k]).replace(/^[^:]+:\s*/,''):''}catch(e){return ''}};
+function abre8(alvo,html){let b=document.getElementById('lu143bl');if(b)b.remove();b=document.createElement('div');b.id='lu143bl';b.setAttribute('role','dialog');b.innerHTML=html+'<button type="button" class="lu143bx" data-lu143bx="1" aria-label="Fechar">×</button>';document.body.appendChild(b);
+  const r=alvo.getBoundingClientRect(),bw=Math.min(260,window.innerWidth-16);b.style.width=bw+'px';const bh=b.getBoundingClientRect().height;
+  let x=r.left+r.width/2-bw/2,y=r.top-bh-8;if(y<8)y=r.bottom+8;b.style.left=Math.max(8,Math.min(window.innerWidth-bw-8,x))+'px';b.style.top=Math.max(8,Math.min(window.innerHeight-bh-8,y))+'px'}
+const mkItem=i=>{const t=i.getAttribute('title')||i.getAttribute('aria-label')||'';if(!t)return '';const m=t.match(/^([^:]+):\s*(.*)$/);return '<div class="lu143bi"><b>'+e8(m?m[1]:t)+'</b>'+(m&&m[2]?'<p>'+e8(m[2])+'</p>':'')+'</div>'};
+document.addEventListener('click',e=>{if(typeof G==='undefined'||!G)return;const t=e.target;if(!t||!t.closest||t.closest('#lu143bl'))return;
+  // etiqueta de condição (painel do lutador, folha ou faixa) ou marcador fora do tabuleiro
+  const tg=t.closest('#app .pn .p .tg, #lu142sh .tg, #lu142dk .tg');
+  if(tg){const tx=tg.textContent.trim(),d=TX(tx);e.stopPropagation();abre8(tg,'<div class="lu143bi"><b>'+e8(tx)+'</b><p>'+e8(d||'Sem descrição para esta etiqueta.')+'</p></div>');return}
+  const mk=t.closest('.mk131');const cel=t.closest('#app section.bd .c');
+  if(mk&&!cel){e.stopPropagation();const h=mkItem(mk);if(h)abre8(mk,h);return}
+  // casa do tabuleiro: acrescenta ao balão os marcadores desenhados nela
+  if(!cel||G.pick||G.busy)return;const k=cel.dataset.k;setTimeout(()=>{const c=document.querySelector('#app section.bd .c[data-k="'+k+'"]');if(!c)return;const its=[...c.querySelectorAll('.mk131')].map(mkItem).filter(Boolean);if(!its.length)return;
+    const b=document.getElementById('lu143bl');if(b){const x=b.querySelector('.lu143bx');x.insertAdjacentHTML('beforebegin',its.join(''))}else abre8(c,its.join(''))},0)});
+/* ---------- 1 · barras de baixo ---------- */
+const css=`
+body:has(#ov:not([hidden])) #lu142dk,body:has(#ov:not([hidden])) #ctBar,body:has(#ov:not([hidden])) .lu143mb{visibility:hidden}
+#ov:not([hidden]){z-index:90}
+#ov .bx,#ov>div{max-height:calc(100dvh - 24px);overflow:auto;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+#ctroot{padding-bottom:calc(var(--ct148bar,84px) + 16px + env(safe-area-inset-bottom,0px))!important}
+#app .pn .p .tg,#lu142sh .tg{cursor:pointer}
+.oc148{display:block;font-size:12px;opacity:.8;font-style:italic;margin:2px 0}
+`;const s=document.createElement('style');s.id='lu148';s.textContent=css;document.head.appendChild(s);
+const mede=()=>{const b=document.getElementById('ctBar');if(b){const r=b.getBoundingClientRect();if(getComputedStyle(b).position==='fixed'&&r.height)document.documentElement.style.setProperty('--ct148bar',Math.round(window.innerHeight-r.top)+'px')}};
+window.addEventListener('resize',mede);setInterval(mede,1500);
+window.LU148={viewer148,vis148:window.vis148,TX};
 })();
 
 </script></body></html>
