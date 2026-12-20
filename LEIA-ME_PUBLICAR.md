@@ -1,3 +1,9 @@
+## MÁQUINA DOS PESADELOS CORRIGIDA (1.2.150)
+
+Só a página mudou; o servidor é o mesmo desde a 1.2.141. Correções achadas no teste em massa de combate (5.880 lutas entre máquinas):
+a máquina descarta cartas que não usa (antes a mão entupia e ela parava), não repete no mesmo turno uma carta que falhou (antes gastava o turno inteiro), e não fica parada ao lado do oponente com a mão cheia de Reativas;
+Bola de Fogo com Cinzas não quebra quando os dois caem; a cópia da Folhas joga quando o corpo com o turno morre no começo dele; a Brisa não pergunta ao aparelho na vez da máquina.
+
 ## TELAS DO MESTRE E BARALHO NOVOS (1.2.149)
 
 Só a página mudou; o servidor é o mesmo desde a 1.2.141. As fichas e os baralhos salvos continuam como estão: as telas novas leem os mesmos dados.
