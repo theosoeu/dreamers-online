@@ -331,9 +331,12 @@ export async function tratar(store, metodo, caminho, cabecalhoMestre, corpoTxt, 
     // [1.2.116] devaneios trancados (dvl) são do Mestre: o jogador não muda
     if (!mestre) { const dv = ant && ant.dados ? ant.dados.dvl : undefined; if (dv === undefined) delete o.dados.dvl; else o.dados.dvl = dv; }
     if (ant && o.base !== undefined && (+o.base || 0) !== ant.rev) return { status: 409, corpo: { erro: 'Outro aparelho gravou antes.', rev: ant.rev } };
-    const nova = { rev: (ant ? ant.rev : 0) + 1, t: Date.now(), por: mestre ? 'm' : 'j', ver: String(o.ver || '').slice(0, 12), dados: o.dados };
+    // [1.2.151] nada que já está no site some por uma gravação que não o traz (ex.: aparelho que perdeu o save grava só o baralho e apagava a ficha)
+    const dados = (o.zerar && mestre) || !(ant && ant.dados && typeof ant.dados === 'object' && !Array.isArray(ant.dados)) ? o.dados : { ...ant.dados, ...o.dados }; // zerar: o Mestre resetou a ficha de propósito
+    const nova = { rev: (ant ? ant.rev : 0) + 1, t: Date.now(), por: mestre ? 'm' : 'j', ver: String(o.ver || '').slice(0, 12), dados };
     await store.put('p:' + id, nova);
-    return { status: 200, corpo: { ok: true, id, rev: nova.rev, t: nova.t } };
+    const fundiu = dados !== o.dados && ant && ant.dados && typeof ant.dados === 'object' ? Object.keys(ant.dados).filter(c => !(c in o.dados)) : [];
+    return { status: 200, corpo: { ok: true, id, rev: nova.rev, t: nova.t, ...(fundiu.length ? { fundiu, dados } : {}) } };
   }
   return { status: 405, corpo: { erro: 'Método não permitido.' } };
 }

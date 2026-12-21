@@ -1,3 +1,9 @@
+## MÁQUINA QUE REAGE E FICHAS PROTEGIDAS NO SITE (1.2.151)
+
+**O servidor mudou** (src/campanha.mjs). Pelo GitHub, o Cloudflare publica o Worker e a pasta `public/` juntos; pelo computador, rode `npx wrangler deploy`.
+O que mudou no servidor: quando um aparelho grava uma ficha sem trazer uma parte que o site já tem (por exemplo, um aparelho que perdeu o save e grava só o baralho), o site mantém a parte antiga em vez de apagá-la e devolve a ficha completa, que o aparelho adota. Só o "Resetar" do Mestre apaga de propósito, e ele avisa o site disso. Nenhuma ficha salva muda ao publicar.
+Na página: a máquina reage com Reativas de fora do pacote inicial (no máximo uma por turno do oponente, além das do perfil, que ficam limitadas a duas) e alguns personagens da máquina canalizam devaneios; Atmosfera sem cartas de ataque na mão não quebra; "+ lutador" seguido de "Começar a luta" não quebra; Copiar texto no editor avisa quando o navegador não deixa copiar.
+
 ## MÁQUINA DOS PESADELOS CORRIGIDA (1.2.150)
 
 Só a página mudou; o servidor é o mesmo desde a 1.2.141. Correções achadas no teste em massa de combate (5.880 lutas entre máquinas):

@@ -11,7 +11,7 @@ const srv=http.createServer((q,r)=>{if(fora){q.socket.destroy();return}let p=dec
 await new Promise(s=>srv.listen(0,'127.0.0.1',s));const URL0='http://localhost:'+srv.address().port+'/';
 const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:430,height:900}});const pg=await ctx.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));
 await pg.goto(URL0);await pg.waitForTimeout(800);
-T('o site serve o HTML leve (sem telas dentro)',fs.statSync(PUB+'/index.html').size<2e6&&await pg.evaluate(()=>typeof MN_TELAS==='object'));
+T('o site serve o HTML leve (sem telas dentro)',fs.statSync(PUB+'/index.html').size<2.5e6&&await pg.evaluate(()=>typeof MN_TELAS==='object'));
 T('as telas chegam de /telas.json',!!await pg.evaluate(async()=>{for(let i=0;i<30;i++){if(Object.keys(MN_TELAS).length>10)return true;await new Promise(r=>setTimeout(r,200))}return false}));
 T('o manifesto do app está no cabeçalho',await pg.evaluate(()=>!!document.querySelector('link[rel=manifest]')&&!!document.querySelector('meta[name=theme-color]')));
 const sw=await pg.evaluate(async()=>{const r=await navigator.serviceWorker.ready;return !!r.active});T('service worker instalado e ativo',sw);

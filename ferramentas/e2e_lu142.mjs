@@ -53,6 +53,6 @@ await pg.goto('file://'+F);await pg.waitForTimeout(600);await pg.evaluate(()=>{R
 await pg.evaluate(()=>{document.querySelector('#ctBar [data-ctg=mestre]').click();document.querySelector('#ctSub [data-ctv=chr]').click()});await pg.waitForTimeout(400);
 const R=await pg.evaluate(()=>Object.fromEntries([...document.querySelectorAll('#ctChrB .pnl>div')].map(d=>[d.querySelector('b').textContent,!!d.querySelector('.pk142.ok')])));
 T('Personagens do Mestre: check em quem tem pacote com cartas de fardo',R['Damião Santana']&&R['Geronimo D’Ângelo']&&R['Park Seo-Yeon']&&R['Ras']&&!R['Alfredo Esposito']&&!R['Arístonos Lacedamon']&&!R['Richard Lowen'],R);
-T('Personagens do Mestre: resumo com a contagem',await pg.evaluate(()=>/\d+ de \d+ com pacote jogável/.test(document.getElementById('ctChrB').innerText)));
+T('Personagens do Mestre: resumo com a contagem',await pg.evaluate(()=>/\d+ de \d+ com pacote jogável|\d+ personagens · \d+ com pacote jogável/.test(document.getElementById('ctChrB').innerText)));
 T('Sem erros de página (lista)',errs.length===0,errs);}
 await b.close();console.log(`\n${ok} ok, ${bad} falhas`);process.exit(bad?1:0);
